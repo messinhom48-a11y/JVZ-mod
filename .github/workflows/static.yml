@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JVZ-CHEATS 👑</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:radial-gradient(circle at top,#111,#000);
+  color:#fff;
+  text-align:center;
+}
+header{
+  padding:20px;
+  font-size:26px;
+  font-weight:bold;
+  color:gold;
+  text-shadow:0 0 10px gold;
+}
+.status{
+  font-size:20px;
+  margin-bottom:15px;
+}
+.panel{
+  max-width:420px;
+  margin:auto;
+  padding:20px;
+  background:#0c0c0c;
+  border-radius:20px;
+  box-shadow:0 0 25px #000;
+}
+button{
+  width:100%;
+  padding:20px;
+  margin:8px 0;
+  font-size:20px;
+  border:none;
+  border-radius:15px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#222,#333);
+  color:#fff;
+}
+button.active{
+  background:linear-gradient(135deg,#0f0,#070);
+  color:#000;
+}
+.slider{width:100%}
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#111;
+  padding:12px 20px;
+  border-radius:20px;
+  display:none;
+}
+#numeroGerado{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:10px;
+  color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<header>JVZ-CHEATS 👑</header>
+<div class="status" id="statusText">Painel pronto</div>
+
+<div class="panel">
+
+<button onclick="toggleFeature('painel')">Ativar / Desativar Painel</button>
+<button onclick="toggleFeature('esp')">ESP (DEMO)</button>
+
+<!-- Botão principal alterado -->
+<button id="geradorBtn" onclick="gerarNumero()">GERAR NÚMERO(BOTÃO)</button>
+<p id="numeroGerado">---</p>
+
+<button onclick="generateSensitivity()">Gerar Sensibilidade</button>
+<p>Sensibilidade: <span id="sensValue">50</span></p>
+<input type="range" min="0" max="100" value="50" class="slider"
+oninput="updateSlider(this.value)">
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = JSON.parse(localStorage.getItem("jvzState")) || {
+  painel:false,
+  esp:false,
+  sens:50,
+  numero:0
+};
+
+function save(){localStorage.setItem("jvzState",JSON.stringify(state))}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.innerText=msg;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",2500);
+}
+
+function toggleFeature(name){
+  state[name]=!state[name];
+  save();
+  let txt=state[name]?"ATIVADO ✅":"DESATIVADO ❌";
+  document.getElementById("statusText").innerText=name.toUpperCase()+" "+txt;
+  toast(name+" "+txt);
+}
+
+function generateSensitivity(){
+  let v=Math.floor(Math.random()*41)+60;
+  state.sens=v;
+  document.getElementById("sensValue").innerText=v;
+  toast("Sensibilidade: "+v);
+  save();
+}
+
+function updateSlider(v){
+  state.sens=v;
+  document.getElementById("sensValue").innerText=v;
+  save();
+}
+
+// NOVO: Gerar número aleatório 25-100
+function gerarNumero(){
+  let num = Math.floor(Math.random()*(100-25+1))+25;
+  state.numero=num;
+  document.getElementById("numeroGerado").innerText=num;
+  toast("Número gerado: "+num);
+  save();
+
+  // Notificação
+  if(Notification.permission==="granted"){
+    new Notification("JVZ-CHEATS",{body:"Número gerado: "+num});
+  }
+}
+
+// Permissão de notificação
+if("Notification" in window){Notification.requestPermission();}
+</script>
+
+</body>
+</html>
